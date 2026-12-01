@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": [
+    "schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    }
+  }
+}

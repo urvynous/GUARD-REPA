@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "guardrepa"
+version = "0.2.0"
+requires-python = ">=3.11"
+dependencies = [
+  "typer>=0.12",
+  "pydantic>=2.7",
+  "pandas>=2.2",
+  "pyarrow>=16",
+  "numpy>=1.26",
+  "scipy>=1.13",
+  "scikit-learn>=1.5",
+  "datasets>=2.19",
+  "huggingface_hub>=0.24",
+  "jsonschema>=4.22",
+  "pyyaml>=6",
+  "rich>=13.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+guardrepa = "guardrepa.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]

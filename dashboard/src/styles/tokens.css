@@ -1,0 +1,102 @@
+:root {
+  color-scheme: light;
+  --bg: #F8F9FA;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+  --text: #1C273C;
+  --secondary: #596882;
+  --primary-purple: #6F42C1;
+  --primary-blue: #007BFF;
+  --turquoise: #00CCCC;
+  --cyan: #0DCAF0;
+  --teal: #17A2B8;
+  --radius: 10px;
+  --shadow-card: 0 1px 3px rgba(28, 39, 60, 0.05);
+  font-family: Poppins, Inter, system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--bg); }
+body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); }
+button, input, select, textarea { font: inherit; }
+button, input, select, textarea, table, .tabular, .mono {
+  font-variant-numeric: tabular-nums;
+}
+.mono, code, kbd, pre { font-family: "JetBrains Mono", monospace; }
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--primary-purple);
+  outline-offset: 2px;
+}
+
+.control-button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  padding: 0 10px;
+  color: #1C273C;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.control-button:hover:not(:disabled) {
+  background: #F3EEFA;
+  border-color: #6F42C1;
+  color: #6F42C1;
+}
+.control-button:disabled { cursor: not-allowed; opacity: 0.45; }
+
+.executive-card, .kpi-card, .chart-card, .data-table, .surface-card {
+  border-radius: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.illustrative-badge {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent,
+    transparent 4px,
+    rgba(111, 66, 193, 0.08) 4px,
+    rgba(111, 66, 193, 0.08) 6px
+  );
+  border-style: dashed;
+}
+
+.shadow-popover { box-shadow: 0 8px 24px rgba(28, 39, 60, 0.12); }
+
+.skeleton {
+  background-image: linear-gradient(90deg, #FFFFFF 20%, #EEF2F6 45%, #FFFFFF 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer { to { background-position: -220% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #FFFFFF !important; color: #1C273C !important; }
+  .no-print, .toast-host { display: none !important; }
+  .chart-card, .kpi-card, .data-table, .surface-card {
+    break-inside: avoid;
+    border-color: #CBD5E1 !important;
+    box-shadow: none !important;
+  }
+}

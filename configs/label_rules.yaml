@@ -1,0 +1,41 @@
+L1_paper:
+  description: "Kode proprietary interruption dikurangi cuaca (waiting on weather) dan pemeliharaan terencana (maintain); gap <= 1 jam digabung."
+  interruption_prefix: "interruption --"
+  exclude_codes:
+    - "interruption -- waiting on weather"
+    - "interruption -- maintain"
+  exclude_keywords:
+    - "waiting on weather"
+    - "wow"
+    - "planned maintenance"
+  merge_gap_hours: 1.0
+
+L2_paper_plus_text:
+  description: "L1_paper diperluas dengan indikator state=fail, stateDetailActivity kegagalan, dan kata kunci NPT pada komentar DDR."
+  extends: "L1_paper"
+  fail_states:
+    - "fail"
+  fail_detail_activities:
+    - "equipment failure"
+    - "operation failed"
+    - "stuck equipment"
+    - "circulation loss"
+    - "mud loss"
+  text_keywords:
+    - "stuck"
+    - "lost circulation"
+    - "circulation loss"
+    - "mud loss"
+    - "fish"
+    - "fishing"
+    - "sidetrack"
+    - "kick"
+    - "well control"
+    - "washout"
+    - "repair"
+    - "breakdown"
+    - "failure"
+    - "failed"
+    - "wait on"
+    - "npt"
+  merge_gap_hours: 1.0

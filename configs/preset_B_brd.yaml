@@ -1,0 +1,5 @@
+name: "B_brd"
+horizons_minutes: [5, 15, 30]
+step_minutes: 5
+windows_minutes: [30, 60, 180]
+min_sensor_coverage_ratio: 0.2

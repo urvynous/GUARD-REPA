@@ -1,0 +1,5 @@
+name: "P1_paper"
+horizon_minutes: 360
+step_minutes: 30
+windows_minutes: [30, 60, 180]
+min_sensor_coverage_ratio: 0.2
