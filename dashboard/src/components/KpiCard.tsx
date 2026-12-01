@@ -16,8 +16,6 @@ export function KpiCard({
   ci,
   definition,
   formula,
-  runId,
-  artifact,
   accentHex = "#6F42C1",
   iconType = "model",
 }: {
@@ -77,9 +75,11 @@ export function KpiCard({
           <span className="whitespace-nowrap">{value}</span>
           {unit && <span className="whitespace-nowrap text-xs font-medium text-[#596882]">{unit}</span>}
         </div>
-        <div className="mono mt-1.5 text-[11px] text-[#596882]">
-          {ci ? `CI 95% [${ci[0].toFixed(3)}, ${ci[1].toFixed(3)}]` : "CI 95% — tidak dihitung"}
-        </div>
+        {ci && (
+          <div className="mono mt-1.5 text-[11px] text-[#596882]">
+            CI 95% [{ci[0].toFixed(3)}, {ci[1].toFixed(3)}]
+          </div>
+        )}
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2.5">
           <div className="mono flex flex-wrap gap-x-2 text-[10px] text-[#596882]">
             <span>n_wells={nWells ?? "—"}</span>
@@ -103,15 +103,6 @@ export function KpiCard({
             </details>
           )}
         </div>
-        {artifact && (
-          <div className="mt-1.5 truncate text-[10px] text-[#596882]">
-            Artefak:{" "}
-            <a className="mono text-[#007BFF] underline underline-offset-2" href="#section-governance">
-              {runId ?? "dataset-level"}
-            </a>
-            <span className="mono"> · {artifact}</span>
-          </div>
-        )}
       </div>
     </article>
   );

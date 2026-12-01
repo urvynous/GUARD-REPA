@@ -110,9 +110,16 @@ export function OverviewPage(): ReactNode {
     };
   });
 
+  const formatCatName = (raw: string): string => {
+    const cleaned = raw.replace(/^(interruption|drilling|completion|workover|plug abandon)\s*--\s*/i, "").trim();
+    if (!cleaned) return raw;
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  };
+
   const catCounts = new Map<string, number>();
   for (const ev of eventsQ.data?.events ?? []) {
-    catCounts.set(ev.category, (catCounts.get(ev.category) ?? 0) + 1);
+    const label = formatCatName(ev.category);
+    catCounts.set(label, (catCounts.get(label) ?? 0) + 1);
   }
   const sortedCats = Array.from(catCounts.entries()).sort((a, b) => b[1] - a[1]);
   const top4Cats = sortedCats.slice(0, 4);
@@ -234,7 +241,7 @@ export function OverviewPage(): ReactNode {
         <div id="section-leakage">
           <ChartCard
             title="Perbandingan Uji Acak vs Sumur Baru (LOWO)"
-            subtitle="Batang biru (#007BFF) menunjukkan uji acak yang berisiko bocor; batang ungu (#6F42C1) menunjukkan akurasi jujur pada sumur baru."
+            subtitle="Batang biru menunjukkan uji acak yang berisiko bocor; batang ungu menunjukkan akurasi jujur pada sumur baru."
             evidence="MODEL"
             ci={ciLowo}
             counts={counts}
@@ -274,7 +281,9 @@ export function OverviewPage(): ReactNode {
                   tooltip: { trigger: "item", formatter: "{b}: <strong>{c}</strong> ({d}%)" },
                   legend: {
                     bottom: 0,
-                    type: "scroll",
+                    left: "center",
+                    itemGap: 16,
+                    width: "90%",
                     textStyle: { color: chartColors.textSub, fontSize: 11 },
                   },
                   series: [
@@ -369,7 +378,7 @@ export function OverviewPage(): ReactNode {
             </li>
             <li className="flex items-center justify-between gap-3">
               <span className="font-medium text-[#1C273C]">Simulasi Biaya &amp; Emisi (Scenario Lab)</span>
-              <EvidenceBadge evidence="ILLUSTRATIVE" showCounts={false} compact />
+              <EvidenceBadge evidence="ESTIMATE" showCounts={false} compact />
             </li>
           </ul>
         </div>

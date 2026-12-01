@@ -30,6 +30,7 @@ export function LeakageBars({ rows }: { rows: LeakageBarRow[] }): ReactNode {
     legend: {
       top: 4,
       left: "center",
+      itemGap: 24,
       data: ["Uji Acak (random10)", "Sumur Baru (LOWO)"],
       textStyle: { color: chartColors.textSub, fontSize: 12 },
     },
