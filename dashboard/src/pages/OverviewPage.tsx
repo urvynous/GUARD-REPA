@@ -192,7 +192,6 @@ export function OverviewPage(): ReactNode {
                 : "—"
             }
             evidence="MODEL"
-            ci={ciRand}
             nWells={counts.nWells}
             nEvents={counts.nEvents}
             nPoints={counts.nPoints}
@@ -222,13 +221,13 @@ export function OverviewPage(): ReactNode {
             accentHex="#00CCCC"
             iconType="data"
             title="Cakupan Data Aktual Volve"
-            description={`${profile.n_ddr_reports?.toLocaleString("id-ID") ?? "—"} laporan DDR · ${profile.n_points.toLocaleString("id-ID")} titik katalog.`}
+            description={`${counts.nPoints.toLocaleString("id-ID")} titik evaluasi · ${profile.n_ddr_reports?.toLocaleString("id-ID") ?? "—"} laporan DDR.`}
             value={`${counts.nWells} sumur`}
-            unit={`/ ${profile.n_events} NPT`}
+            unit={`/ ${counts.nEvents} NPT`}
             evidence="ACTUAL"
-            nWells={profile.n_wells}
-            nEvents={profile.n_events}
-            nPoints={profile.n_normalized_sensor_points ?? profile.n_points}
+            nWells={counts.nWells}
+            nEvents={counts.nEvents}
+            nPoints={counts.nPoints}
             artifact="profile.json"
             definition="Jumlah sumur fisik dengan sensor 1-menit dan kejadian NPT hasil ekstraksi DDR Volve."
             formula="count(physical_wells), count(NPT_events)"

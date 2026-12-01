@@ -68,6 +68,11 @@ def _merge_adjacent_events(df: pd.DataFrame, merge_gap_hours: float = 1.0) -> pd
             if e_dt > prev_end:
                 current["end_dt"] = e_dt
                 current["end"] = row["end"]
+            if "report_end_dt" in row and pd.notna(row["report_end_dt"]):
+                cur_rep = current.get("report_end_dt")
+                if cur_rep is None or pd.isna(cur_rep) or row["report_end_dt"] > cur_rep:
+                    current["report_end_dt"] = row["report_end_dt"]
+                    current["report_end"] = row["report_end"]
             current["source_activity_ids"].append(str(row["source_activity_id"]))
             current["merged_from"].append(str(row["source_activity_id"]))
             if len(current["evidence_parts"]) < 4:
@@ -109,9 +114,19 @@ def build_events_ledger(root: Path) -> dict[str, object]:
     l1_cfg = rules.get("L1_paper", {}) if isinstance(rules, dict) else {}
     l2_cfg = rules.get("L2_paper_plus_text", {}) if isinstance(rules, dict) else {}
     exclude_codes = {str(c).lower() for c in l1_cfg.get("exclude_codes", DEFAULT_L1_EXCLUDE)}
+    exclude_keywords = [str(k).lower() for k in l1_cfg.get("exclude_keywords", ["waiting on weather", "wow", "planned maintenance"])]
+    excl_regex = (
+        re.compile(r"\b(?:" + "|".join(re.escape(k) for k in exclude_keywords) + r")\b", re.IGNORECASE)
+        if exclude_keywords
+        else None
+    )
     merge_gap_h = float(l1_cfg.get("merge_gap_hours", 1.0))
     keywords = [str(k).lower() for k in l2_cfg.get("text_keywords", DEFAULT_TEXT_KEYWORDS)]
-    kw_regex = re.compile("|".join(re.escape(k) for k in keywords), re.IGNORECASE) if keywords else None
+    kw_regex = (
+        re.compile(r"\b(?:" + "|".join(re.escape(k) for k in keywords) + r")\b", re.IGNORECASE)
+        if keywords
+        else None
+    )
     fail_details = {
         str(x).lower()
         for x in l2_cfg.get(
@@ -139,6 +154,7 @@ def build_events_ledger(root: Path) -> dict[str, object]:
         "raw_well",
         "start",
         "end",
+        "report_end",
         "duration_h",
         "category",
         "rule_l1",
@@ -194,7 +210,12 @@ def build_events_ledger(root: Path) -> dict[str, object]:
     )
 
     is_interruption = work["prop_lower"].str.startswith("interruption --")
-    is_excluded = work["prop_lower"].isin(exclude_codes)
+    excl_kw_hit = (
+        work["evidence_text"].str.contains(excl_regex, regex=True, na=False)
+        if excl_regex is not None
+        else pd.Series(False, index=work.index)
+    )
+    is_excluded = work["prop_lower"].isin(exclude_codes) | excl_kw_hit
     work["is_l1"] = is_interruption & (~is_excluded)
 
     text_hit = (
@@ -215,6 +236,12 @@ def build_events_ledger(root: Path) -> dict[str, object]:
 
     npt_rows["start_dt"] = pd.to_datetime(npt_rows.get("start"), errors="coerce", utc=True)
     npt_rows["end_dt"] = pd.to_datetime(npt_rows.get("end"), errors="coerce", utc=True)
+    if "report_end" in npt_rows.columns:
+        rep_dt = pd.to_datetime(npt_rows["report_end"], errors="coerce", utc=True)
+        npt_rows["report_end_dt"] = rep_dt.where(rep_dt.notna() & (rep_dt >= npt_rows["end_dt"]), npt_rows["end_dt"])
+    else:
+        npt_rows["report_end_dt"] = npt_rows["end_dt"]
+    npt_rows["report_end"] = npt_rows["report_end_dt"].dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     npt_rows["source_activity_id"] = (
         npt_rows["source_activity_id"]
         if "source_activity_id" in npt_rows.columns
@@ -249,6 +276,10 @@ def build_events_ledger(root: Path) -> dict[str, object]:
         merged["evaluable"] = merged.apply(_is_evaluable, axis=1)
         merged["start"] = merged["start_dt"].dt.strftime("%Y-%m-%dT%H:%M:%SZ")
         merged["end"] = merged["end_dt"].dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+        if "report_end_dt" in merged.columns:
+            merged["report_end"] = pd.to_datetime(merged["report_end_dt"], utc=True, errors="coerce").dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+        else:
+            merged["report_end"] = merged["end"]
         events = merged[empty_cols].copy()
 
     events.to_parquet(processed / "events.parquet", index=False)

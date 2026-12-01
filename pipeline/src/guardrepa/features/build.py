@@ -59,17 +59,25 @@ def build_causal_well_features(
                 .astype("float32")
             )
 
-    # Sensor coverage ratio in last 60 minutes
-    coverage_col = avail_cols[0] if avail_cols else "hole_depth"
-    if coverage_col in df.columns:
-        valid_flag = df[coverage_col].notna().astype("float32")
-        feat_cols["sensor_cov_60m"] = (
-            valid_flag.rolling("60min", min_periods=1).sum() / 60.0
-        ).clip(0.0, 1.0).astype("float32")
+    # Sensor coverage ratio in last 60 minutes (mean across available core channels + count of active channels)
+    if avail_cols:
+        cov_series = [df[c].notna().astype("float32").rolling("60min", min_periods=1).sum() / 60.0 for c in avail_cols]
+        cov_df = pd.concat(cov_series, axis=1)
+        feat_cols["sensor_cov_60m"] = cov_df.max(axis=1).clip(0.0, 1.0).astype("float32")
+        active_ch_count = (cov_df >= 0.30).sum(axis=1).astype("float32")
     else:
-        feat_cols["sensor_cov_60m"] = pd.Series(0.0, index=df.index, dtype="float32")
+        coverage_col = "hole_depth"
+        if coverage_col in df.columns:
+            valid_flag = df[coverage_col].notna().astype("float32")
+            feat_cols["sensor_cov_60m"] = (
+                valid_flag.rolling("60min", min_periods=1).sum() / 60.0
+            ).clip(0.0, 1.0).astype("float32")
+        else:
+            feat_cols["sensor_cov_60m"] = pd.Series(0.0, index=df.index, dtype="float32")
+        active_ch_count = pd.Series(0.0, index=df.index, dtype="float32")
 
     # Rig state proportion (e.g., rotary/slide drilling vs static) in last 60m
+    has_rig_state = "rig_state" in df.columns and df["rig_state"].notna().any()
     if "rig_state" in df.columns:
         rs = pd.to_numeric(df["rig_state"], errors="coerce")
         feat_cols["rig_drilling_frac_60m"] = (
@@ -83,6 +91,7 @@ def build_causal_well_features(
         feat_cols["rig_static_frac_60m"] = pd.Series(0.0, index=df.index, dtype="float32")
 
     feat_df = pd.DataFrame(feat_cols, index=df.index)
+    feat_df["_active_ch_60m"] = active_ch_count
 
     # Subsample at step_minutes decision points aligned to step boundaries
     step_mask = (feat_df.index.minute % step_minutes == 0)
@@ -92,8 +101,13 @@ def build_causal_well_features(
     dp = dp.reset_index().rename(columns={"timestamp": "timestamp"})
     dp.insert(0, "well", well_id)
 
-    # Filter out decision points with near-empty sensor coverage (< 15%)
-    dp = dp[dp["sensor_cov_60m"] >= 0.15].reset_index(drop=True)
+    # Filter decision points: require sufficient sensor completeness (>=50% coverage, >=3 active channels when >=3 exist)
+    # and normal drilling condition (rig_drilling_frac_60m > 0 when rig_state is populated)
+    min_ch = min(3, len(avail_cols)) if avail_cols else 0
+    keep_mask = (dp["sensor_cov_60m"] >= 0.50) & (dp["_active_ch_60m"] >= min_ch)
+    if has_rig_state:
+        keep_mask = keep_mask & (dp["rig_drilling_frac_60m"] > 0.0)
+    dp = dp[keep_mask].drop(columns=["_active_ch_60m"]).reset_index(drop=True)
     if dp.empty:
         return dp
 
@@ -109,10 +123,16 @@ def build_causal_well_features(
     if not events_df.empty:
         wev = events_df[events_df["well"] == well_id].copy()
         if not wev.empty:
-            wev_end = pd.to_datetime(wev["end"], utc=True, errors="coerce").dropna().sort_values()
-            ev_ns = wev_end.values.astype("datetime64[ns]")
+            end_dt = pd.to_datetime(wev["end"], utc=True, errors="coerce")
+            if "report_end" in wev.columns:
+                rep_dt = pd.to_datetime(wev["report_end"], utc=True, errors="coerce")
+                avail_dt = rep_dt.where(rep_dt.notna() & (rep_dt >= end_dt), end_dt)
+            else:
+                avail_dt = end_dt
+            wev_avail = avail_dt.dropna().sort_values()
+            ev_ns = wev_avail.values.astype("datetime64[ns]")
             if len(ev_ns):
-                # Vectorized searchsorted: index of last event ending <= t
+                # Vectorized searchsorted: index of last event whose DDR report ended <= t
                 idx = np.searchsorted(ev_ns, t_vals, side="right")
                 has_prev = idx > 0
                 prev_ns = np.where(has_prev, ev_ns[np.maximum(0, idx - 1)], t_vals)
@@ -129,7 +149,7 @@ def build_causal_well_features(
     dp["npt_history_7d"] = npt_7d
     dp["hours_since_last_npt"] = hours_since_npt
 
-    # Causal DDR report age & text (only DDR activities with end_dt <= t)
+    # Causal DDR report age & text (only DDR activities whose daily report period has ended <= t)
     report_age_h = np.full(n_dp, 72.0, dtype=np.float32)
     recent_texts = [""] * n_dp
     if not ddr_df.empty:
@@ -137,9 +157,16 @@ def build_causal_well_features(
         wddr = ddr_df[ddr_df[well_col] == well_id].copy()
         if not wddr.empty:
             wddr["end_dt"] = pd.to_datetime(wddr["end"], utc=True, errors="coerce")
-            wddr = wddr.dropna(subset=["end_dt"]).sort_values("end_dt")
+            if "report_end" in wddr.columns:
+                rep_dt = pd.to_datetime(wddr["report_end"], utc=True, errors="coerce")
+                wddr["avail_dt"] = rep_dt.where(rep_dt.notna() & (rep_dt >= wddr["end_dt"]), wddr["end_dt"])
+            elif "report_id" in wddr.columns:
+                wddr["avail_dt"] = wddr.groupby("report_id")["end_dt"].transform("max")
+            else:
+                wddr["avail_dt"] = wddr["end_dt"]
+            wddr = wddr.dropna(subset=["avail_dt"]).sort_values("avail_dt")
             if len(wddr):
-                ddr_ns = wddr["end_dt"].values.astype("datetime64[ns]")
+                ddr_ns = wddr["avail_dt"].values.astype("datetime64[ns]")
                 ddr_txt = wddr["activity"].fillna("").astype(str).tolist()
                 idx = np.searchsorted(ddr_ns, t_vals, side="right")
                 for i in range(n_dp):

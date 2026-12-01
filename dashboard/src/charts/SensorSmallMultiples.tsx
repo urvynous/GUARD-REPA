@@ -24,12 +24,11 @@ export function SensorSmallMultiples({
   channels,
   timestamps,
   points,
-  nEvents,
 }: {
   channels: ReplayChannelMeta[];
   timestamps: string[];
   points: Array<Record<string, string | number | null>>;
-  nEvents: number;
+  nEvents?: number;
 }): ReactNode {
   const shortTimes = timestamps.map(t => (t.length >= 16 ? t.slice(5, 16).replace("T", " ") : t));
 
@@ -131,9 +130,7 @@ export function SensorSmallMultiples({
               </div>
               <EvidenceBadge
                 evidence="ACTUAL"
-                nWells={1}
-                nEvents={nEvents}
-                nPoints={points.length}
+                showCounts={false}
               />
             </div>
             <EChartBox option={option} group="overview-sensors" className="min-h-[280px] w-full" />

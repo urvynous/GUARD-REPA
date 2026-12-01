@@ -4,18 +4,18 @@ import re
 
 
 def normalize_physical_well(raw_name: object) -> str:
-    """Map heterogeneous Volve well/wellbore names (DDR, SLB, Baker Hughes) to canonical physical well ID."""
+    """Map heterogeneous Volve well/wellbore names (including sidetracks like F-1A/B/C) to canonical parent physical well ID."""
     raw = str(raw_name or "").strip()
     if not raw:
         return "unknown"
     text = raw.upper()
     # Match Volve block patterns like 15/9-F-15 A, 15-9-F-1-C, 15/9-19 BT2, etc.
-    match = re.search(r"15[-/]9[-/](?:F[-/])?([A-Z0-9]+(?:\s*[-]?\s*[A-Z]{1,2}\d*)?)", text)
+    # Strip sidetrack suffixes (A, B, C, S, BT2, etc.) so all sidetracks share the parent physical well ID.
+    match = re.search(r"15[-/]9[-/](?:(F)[-/])?(\d+)", text)
     if match:
-        suffix = re.sub(r"[\s\-]+", "", match.group(1))
-        if "F-" in text or "F/" in text:
-            return f"15-9-F-{suffix}"
-        return f"15-9-{suffix}"
+        is_f = bool(match.group(1))
+        num = match.group(2)
+        return f"15-9-F-{num}" if is_f else f"15-9-{num}"
     return raw
 
 
