@@ -82,7 +82,6 @@ export function OverviewPage(): ReactNode {
 
   const prevalence = lowoBest?.prevalence ?? 0.1;
   const ciLowo: [number, number] = lowoBest?.ci95 ?? [0, prevalence];
-  const ciRand: [number, number] = randBest?.ci95 ?? [0, prevalence];
   const prLowo = lowoBest?.pr_auc ?? 0;
   const prRand = randBest?.pr_auc ?? 0;
   const bss = lowoDetailQ.data?.calibration.bss ?? lowoBest?.bss ?? null;
