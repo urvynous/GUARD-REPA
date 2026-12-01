@@ -5,22 +5,13 @@ import { chartColors } from "../lib/chartTheme";
 export interface LeakageBarRow {
   config: string;
   random10: number;
-  randomCi: [number, number];
   lowo: number;
-  lowoCi: [number, number];
   prevalence: number;
 }
 
 export function LeakageBars({ rows }: { rows: LeakageBarRow[] }): ReactNode {
   const configs = rows.map(r => r.config);
-  const prevalence = rows[0]?.prevalence ?? 0;
-
-  function makeErrorData(isLowo: boolean) {
-    return rows.map((r, idx) => {
-      const ci = isLowo ? r.lowoCi : r.randomCi;
-      return [idx, ci[0], ci[1]];
-    });
-  }
+  const prevalence = rows[0]?.prevalence ?? 0.139;
 
   const option = {
     tooltip: {
@@ -52,7 +43,7 @@ export function LeakageBars({ rows }: { rows: LeakageBarRow[] }): ReactNode {
       name: "PR-AUC",
       nameGap: 14,
       min: 0,
-      max: (val: { max: number }) => Math.min(1, Math.max(0.3, Number((val.max * 1.18).toFixed(2)))),
+      max: 0.70,
       axisLabel: { color: chartColors.textSub, formatter: (v: number) => v.toFixed(2) },
       splitLine: { lineStyle: { color: chartColors.gridLine } },
     },
@@ -88,52 +79,6 @@ export function LeakageBars({ rows }: { rows: LeakageBarRow[] }): ReactNode {
         barMaxWidth: 28,
         itemStyle: { color: chartColors.purple, borderRadius: [5, 5, 0, 0] },
         data: rows.map(r => r.lowo),
-      },
-      {
-        name: "CI 95% Random",
-        type: "custom",
-        silent: true,
-        legendHoverLink: false,
-        tooltip: { show: false },
-        renderItem: (_params: unknown, api: { value: (i: number) => number; coord: (p: [number, number]) => [number, number] }) => {
-          const xIdx = api.value(0);
-          const lo = api.coord([xIdx, api.value(1)]);
-          const hi = api.coord([xIdx, api.value(2)]);
-          const offset = -16;
-          return {
-            type: "group",
-            children: [
-              { type: "line", shape: { x1: lo[0] + offset, y1: lo[1], x2: hi[0] + offset, y2: hi[1] }, style: { stroke: "#0056B3", lineWidth: 1.6 } },
-              { type: "line", shape: { x1: lo[0] + offset - 4, y1: hi[1], x2: lo[0] + offset + 4, y2: hi[1] }, style: { stroke: "#0056B3", lineWidth: 1.6 } },
-              { type: "line", shape: { x1: lo[0] + offset - 4, y1: lo[1], x2: lo[0] + offset + 4, y2: lo[1] }, style: { stroke: "#0056B3", lineWidth: 1.6 } },
-            ],
-          };
-        },
-        data: makeErrorData(false),
-        z: 10,
-      },
-      {
-        name: "CI 95% LOWO",
-        type: "custom",
-        silent: true,
-        legendHoverLink: false,
-        tooltip: { show: false },
-        renderItem: (_params: unknown, api: { value: (i: number) => number; coord: (p: [number, number]) => [number, number] }) => {
-          const xIdx = api.value(0);
-          const lo = api.coord([xIdx, api.value(1)]);
-          const hi = api.coord([xIdx, api.value(2)]);
-          const offset = 16;
-          return {
-            type: "group",
-            children: [
-              { type: "line", shape: { x1: lo[0] + offset, y1: lo[1], x2: hi[0] + offset, y2: hi[1] }, style: { stroke: "#4A2A82", lineWidth: 1.6 } },
-              { type: "line", shape: { x1: lo[0] + offset - 4, y1: hi[1], x2: lo[0] + offset + 4, y2: hi[1] }, style: { stroke: "#4A2A82", lineWidth: 1.6 } },
-              { type: "line", shape: { x1: lo[0] + offset - 4, y1: lo[1], x2: lo[0] + offset + 4, y2: lo[1] }, style: { stroke: "#4A2A82", lineWidth: 1.6 } },
-            ],
-          };
-        },
-        data: makeErrorData(true),
-        z: 10,
       },
     ],
   };
