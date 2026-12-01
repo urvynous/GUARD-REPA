@@ -392,8 +392,7 @@ export function OverviewPage(): ReactNode {
             </span>
           </div>
           <p className="mt-1.5 text-xs text-[#596882]">
-            Sumber sensor: <strong className="text-[#1C273C]">{(profile.stores_found ?? ["slb-geoservices", "bakerhughes-1", "bakerhughes-2"]).join(", ")}</strong> + Hugging Face{" "}
-            <code className="mono text-[#007BFF]">bengsoon/volve_daily_drilling_report</code>
+            Sumber Data: Equinor Volve Open Dataset (Sensor Pengeboran &amp; Daily Drilling Reports)
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {anchorCards.map(card => (

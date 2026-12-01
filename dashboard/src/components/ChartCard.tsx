@@ -87,7 +87,7 @@ export function ChartCard({
           </div>
         </div>
         {subtitle && <p className="text-xs leading-5 text-[#596882]">{subtitle}</p>}
-        <EvidenceBadge evidence={evidence} ci={ci} counts={counts} />
+        <EvidenceBadge evidence={evidence} ci={ci} counts={counts} showCounts={false} />
       </div>
       <div ref={chartRootRef} data-chart-root className="min-h-[300px] min-w-0 w-full">
         {table ? (

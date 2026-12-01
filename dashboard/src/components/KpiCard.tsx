@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Activity, AlertTriangle, CircleHelp, Database, Gauge } from "lucide-react";
+import { Activity, AlertTriangle, Database, Gauge } from "lucide-react";
 import type { Evidence } from "../lib/schemas";
 import { EvidenceBadge } from "./EvidenceBadge";
 
@@ -10,12 +10,7 @@ export function KpiCard({
   value,
   unit,
   evidence,
-  nWells,
-  nEvents,
-  nPoints,
   ci,
-  definition,
-  formula,
   accentHex = "#6F42C1",
   iconType = "model",
 }: {
@@ -80,29 +75,6 @@ export function KpiCard({
             CI 95% [{ci[0].toFixed(3)}, {ci[1].toFixed(3)}]
           </div>
         )}
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2.5">
-          <div className="mono flex flex-wrap gap-x-2 text-[10px] text-[#596882]">
-            <span>n_wells={nWells ?? "—"}</span>
-            <span>n_events={nEvents ?? "—"}</span>
-            <span>n_points={nPoints !== undefined ? nPoints.toLocaleString("id-ID") : "—"}</span>
-          </div>
-          {definition && (
-            <details className="relative shrink-0">
-              <summary
-                className="focus-ring grid h-7 w-7 cursor-pointer list-none place-items-center rounded-lg text-[#596882] hover:bg-[#F8F9FA] hover:text-[#1C273C]"
-                aria-label={`Definisi ${title}`}
-                title={`Definisi ${title}`}
-              >
-                <CircleHelp size={15} />
-              </summary>
-              <div className="absolute bottom-8 right-0 z-30 w-64 rounded-[10px] border border-[#E2E8F0] bg-white p-3 text-xs leading-5 shadow-popover">
-                <div className="font-semibold text-[#1C273C]">{title}</div>
-                <p className="mt-1 text-[#596882]">{definition}</p>
-                <p className="mono mt-2 text-[#6F42C1]">{formula ?? "—"}</p>
-              </div>
-            </details>
-          )}
-        </div>
       </div>
     </article>
   );
