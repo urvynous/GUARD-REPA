@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownRight, Database, ShieldAlert } from "lucide-react";
+import { ArrowDownRight, Database } from "lucide-react";
 import { api } from "../lib/api";
 import { chartColors, ECHARTS_PALETTE } from "../lib/chartTheme";
 import { evaluateVerdict } from "../lib/verdict";
@@ -151,28 +151,6 @@ export function OverviewPage(): ReactNode {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 px-6 py-6">
-      {/* Compact Executive Verdict Strip */}
-      <article
-        className="executive-card flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-[#E2E8F0] border-l-4 border-l-[#6F42C1] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(28,39,60,0.05)]"
-        role="status"
-      >
-        <div className="flex items-start gap-3">
-          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#F3EEFA] text-[#6F42C1]">
-            <ShieldAlert size={17} />
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#6F42C1]">
-                Verdict Audit ({activeHorizon} mnt)
-              </span>
-              <span className="text-sm font-bold text-[#1C273C]">· {v.status}</span>
-            </div>
-            <p className="mt-0.5 max-w-4xl text-xs leading-5 text-[#596882]">{v.summary}</p>
-          </div>
-        </div>
-        <EvidenceBadge evidence="MODEL" ci={ciLowo} counts={counts} />
-      </article>
-
       {/* BARIS 1 — 4 Kartu KPI Utama */}
       <section id="section-kpi" aria-label="Ringkasan KPI Utama">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">

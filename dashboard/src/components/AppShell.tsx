@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { AlertTriangle, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { ContextBar } from "./ContextBar";
 
 function ToastHost(): ReactNode {
@@ -51,13 +51,6 @@ export function AppShell({ children }: { children: ReactNode }): ReactNode {
                 </div>
               </div>
             </a>
-            <div
-              role="banner"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/40 bg-[#FFFBEB] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#92400E]"
-            >
-              <AlertTriangle size={13} className="shrink-0 text-[#F59E0B]" aria-hidden="true" />
-              <span>EKSPERIMENTAL — bukan sistem operasional</span>
-            </div>
           </div>
 
           <ContextBar />
