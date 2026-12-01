@@ -374,7 +374,7 @@ export function OverviewPage(): ReactNode {
       {/* BARIS 4 — Tata Kelola & Provenans */}
       <section id="section-governance" className="grid grid-cols-1 gap-6 lg:grid-cols-12" aria-label="Tata Kelola dan Provenans">
         <div className="surface-card rounded-[10px] border border-[#E2E8F0] border-t-[3px] border-t-[#17A2B8] bg-white p-5 shadow-[0_1px_3px_rgba(28,39,60,0.05)] lg:col-span-5">
-          <h2 className="text-base font-semibold text-[#1C273C]">Peta Status Bukti Artefak</h2>
+          <h2 className="text-base font-semibold text-[#1C273C]">Peta Status Bukti</h2>
           <p className="mt-1 text-xs text-[#596882]">Klasifikasi asal setiap angka pada dashboard eksekutif.</p>
           <ul className="mt-4 space-y-3 text-xs leading-5 text-[#596882]">
             <li className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] pb-2.5">
